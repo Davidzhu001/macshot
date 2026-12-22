@@ -10,7 +10,7 @@ app.delegate = delegate
 app.setActivationPolicy(.accessory)
 app.run()
 
-// MARK: - AppDelegate：菜单栏 + 全局快捷键 Control+A（备用 ⌘⇧A）
+// MARK: - AppDelegate：菜单栏 + 全局快捷键 Option+A（备用 ⌘⇧A）
 final class AppDelegate: NSObject, NSApplicationDelegate {
     var statusItem: NSStatusItem!
     var hotKeyRef: EventHotKeyRef?
@@ -32,10 +32,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // 菜单栏常驻：图标自动出现在屏幕右上方菜单栏，不占 Dock
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         statusItem.button?.title = "📷 截图"
-        statusItem.button?.toolTip = "MacShot 截图  Control+A"
+        statusItem.button?.toolTip = "MacShot 截图  ⌥A"
         statusItem.isVisible = true
         let menu = NSMenu()
-        menu.addItem(NSMenuItem(title: "截图  Control+A", action: #selector(startCapture), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: "截图  Option+A", action: #selector(startCapture), keyEquivalent: ""))
         recordItem = NSMenuItem(title: "录屏  Control+R", action: #selector(toggleRecording), keyEquivalent: ""); recordItem?.target = self; menu.addItem(recordItem!)
         menu.addItem(.separator())
         loginItem = NSMenuItem(title: "开机自启", action: #selector(toggleLoginItem), keyEquivalent: "")
@@ -82,8 +82,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             return noErr
         }, 1, &spec, Unmanaged.passUnretained(self).toOpaque(), nil)
-        // 主快捷键 Control+A，备用 ⌘⇧A : A 的 keyCode = 0
-        RegisterEventHotKey(0, UInt32(controlKey), EventHotKeyID(signature: OSType(0x4D534854), id: 1), GetApplicationEventTarget(), 0, &hotKeyRef)
+        // 主快捷键 Option+A (Alt+A)，备用 ⌘⇧A : A 的 keyCode = 0
+        RegisterEventHotKey(0, UInt32(optionKey), EventHotKeyID(signature: OSType(0x4D534854), id: 1), GetApplicationEventTarget(), 0, &hotKeyRef)
         RegisterEventHotKey(0, UInt32(cmdKey | shiftKey), EventHotKeyID(signature: OSType(0x4D534854), id: 2), GetApplicationEventTarget(), 0, &hotKeyRef2)
         RegisterEventHotKey(15, UInt32(controlKey), EventHotKeyID(signature: OSType(0x4D534854), id: 3), GetApplicationEventTarget(), 0, &hotKeyRef3)
     }
