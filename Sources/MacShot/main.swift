@@ -26,13 +26,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var lockFD: Int32 = -1
     func applicationDidFinishLaunching(_ n: Notification) {
         // 单实例锁：不管从 /Applications、旧文件夹还是自启被拉起两次，只许一个活着，第二个自己退出
-        let lockPath = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Caches/com.zhu.weshot.lock").path
+        let lockPath = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Caches/com.zhu.macshot.lock").path
         lockFD = open(lockPath, O_CREAT | O_RDWR, 0o644)
         if lockFD < 0 || flock(lockFD, LOCK_EX | LOCK_NB) != 0 { NSApp.terminate(nil); return }
         // 菜单栏常驻：图标自动出现在屏幕右上方菜单栏，不占 Dock
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         statusItem.button?.title = "📷 截图"
-        statusItem.button?.toolTip = "WeShot 截图  Control+A"
+        statusItem.button?.toolTip = "MacShot 截图  Control+A"
         statusItem.isVisible = true
         let menu = NSMenu()
         menu.addItem(NSMenuItem(title: "截图  Control+A", action: #selector(startCapture), keyEquivalent: ""))
@@ -41,7 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         loginItem = NSMenuItem(title: "开机自启", action: #selector(toggleLoginItem), keyEquivalent: "")
         loginItem.target = self
         menu.addItem(loginItem)
-        menu.addItem(NSMenuItem(title: "退出 WeShot", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        menu.addItem(NSMenuItem(title: "退出 MacShot", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         statusItem.menu = menu
         refreshLoginItemState()
         // 首次运行自动开启自启：以后每次开机它自己就在右上角，不用手动开
@@ -83,9 +83,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return noErr
         }, 1, &spec, Unmanaged.passUnretained(self).toOpaque(), nil)
         // 主快捷键 Control+A，备用 ⌘⇧A : A 的 keyCode = 0
-        RegisterEventHotKey(0, UInt32(controlKey), EventHotKeyID(signature: OSType(0x57534854), id: 1), GetApplicationEventTarget(), 0, &hotKeyRef)
-        RegisterEventHotKey(0, UInt32(cmdKey | shiftKey), EventHotKeyID(signature: OSType(0x57534854), id: 2), GetApplicationEventTarget(), 0, &hotKeyRef2)
-        RegisterEventHotKey(15, UInt32(controlKey), EventHotKeyID(signature: OSType(0x57534854), id: 3), GetApplicationEventTarget(), 0, &hotKeyRef3)
+        RegisterEventHotKey(0, UInt32(controlKey), EventHotKeyID(signature: OSType(0x4D534854), id: 1), GetApplicationEventTarget(), 0, &hotKeyRef)
+        RegisterEventHotKey(0, UInt32(cmdKey | shiftKey), EventHotKeyID(signature: OSType(0x4D534854), id: 2), GetApplicationEventTarget(), 0, &hotKeyRef2)
+        RegisterEventHotKey(15, UInt32(controlKey), EventHotKeyID(signature: OSType(0x4D534854), id: 3), GetApplicationEventTarget(), 0, &hotKeyRef3)
     }
 
     @objc func startCapture() {
@@ -106,7 +106,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         let fmt = DateFormatter(); fmt.dateFormat = "yyyy-MM-dd-HHmmss"
         let url = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Movies/WeShot-\(fmt.string(from: Date())).mov")
+            .appendingPathComponent("Movies/MacShot-\(fmt.string(from: Date())).mov")
         recordURL = url
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
@@ -135,7 +135,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 // MARK: - 抓屏：用系统 screencapture 抓冻结帧（可靠，不用自己处理多屏缩放）
 enum Capture {
     static func fullScreenPNG() -> NSImage? {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("weshot-\(UUID().uuidString).png")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("macshot-\(UUID().uuidString).png")
         let p = Process(); p.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
         p.arguments = ["-x", url.path] // -x 无快门声
         try? p.run(); p.waitUntilExit()
@@ -259,7 +259,7 @@ final class OverlayWindow: NSWindow {
     @objc func done(){ copyToClipboard(render()); closeAll() }
     @objc func save(){
         guard let img = render(), let data = img.tiffRepresentation, let rep = NSBitmapImageRep(data: data), let png = rep.representation(using: .png, properties: [:]) else { return }
-        let panel = NSSavePanel(); let fmt = DateFormatter(); fmt.dateFormat = "yyyy-MM-dd-HHmmss"; panel.nameFieldStringValue = "WeShot-\(fmt.string(from: Date())).png"; panel.allowedContentTypes = [.png]
+        let panel = NSSavePanel(); let fmt = DateFormatter(); fmt.dateFormat = "yyyy-MM-dd-HHmmss"; panel.nameFieldStringValue = "MacShot-\(fmt.string(from: Date())).png"; panel.allowedContentTypes = [.png]
         if panel.runModal() == .OK, let url = panel.url { try? png.write(to: url) }
         closeAll()
     }
