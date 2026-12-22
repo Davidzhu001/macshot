@@ -1,6 +1,7 @@
 import AppKit
 import Carbon
 import ServiceManagement
+import Darwin
 
 // MARK: - 入口：菜单栏 App，不在 Dock 显示
 let app = NSApplication.shared
@@ -22,7 +23,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private var loginItem: NSMenuItem!
 
+    private var lockFD: Int32 = -1
     func applicationDidFinishLaunching(_ n: Notification) {
+        // 单实例锁：不管从 /Applications、旧文件夹还是自启被拉起两次，只许一个活着，第二个自己退出
+        let lockPath = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Caches/com.zhu.weshot.lock").path
+        lockFD = open(lockPath, O_CREAT | O_RDWR, 0o644)
+        if lockFD < 0 || flock(lockFD, LOCK_EX | LOCK_NB) != 0 { NSApp.terminate(nil); return }
         // 菜单栏常驻：图标自动出现在屏幕右上方菜单栏，不占 Dock
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         statusItem.button?.title = "📷 截图"
