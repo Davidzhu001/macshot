@@ -91,7 +91,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         w.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }
-}
 
     @objc func toggleRecording() {
         if let proc = recordProcess, proc.isRunning {
